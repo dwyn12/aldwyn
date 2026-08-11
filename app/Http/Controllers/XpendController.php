@@ -140,23 +140,42 @@ class XpendController extends Controller
         return Storage::disk('local')->response($expense->receipt_path);
     }
 
-    public function budget(Request $request)
-    {
-        $household = $this->household($request);
-        abort_if($household && $household->owner_id !== $request->user()->id, 403);
-        $budget = Budget::where($household ? 'household_id' : 'user_id', $household?->id ?? $request->user()->id)->whereDate('month', now()->startOfMonth())->first();
-
-        return view('budget', compact('household', 'budget'));
-    }
-
     public function saveBudget(Request $request)
     {
         $data = $request->validate(['amount' => ['required', 'numeric', 'gt:0', 'max:99999999']]);
         $household = $this->household($request);
-        abort_if($household && $household->owner_id !== $request->user()->id, 403);
-        Budget::updateOrCreate(['user_id' => $household ? null : $request->user()->id, 'household_id' => $household?->id, 'month' => now()->startOfMonth()->toDateString()], ['amount' => $data['amount']]);
+        if ($household && (int) $household->owner_id !== (int) $request->user()->id) {
+            return back()->with('error', 'Only the household owner can set the shared monthly budget.');
+        }
+        $month = now()->startOfMonth();
+        $scope = $household
+            ? ['household_id' => $household->id]
+            : ['user_id' => $request->user()->id];
+
+        $budget = Budget::where($scope)->whereDate('month', $month)->first();
+
+        if ($budget) {
+            $budget->update(['amount' => $data['amount']]);
+        } else {
+            Budget::create([...$scope, 'month' => $month, 'amount' => $data['amount']]);
+        }
 
         return back()->with('success', 'Monthly budget saved.');
+    }
+
+    public function budgetPage(Request $request)
+    {
+        $household = $this->household($request);
+        if ($household && (int) $household->owner_id !== (int) $request->user()->id) {
+            return redirect()->route('dashboard')->with('error', 'Only the household owner can set the shared monthly budget.');
+        }
+
+        $budget = Budget::where(
+            $household ? 'household_id' : 'user_id',
+            $household?->id ?? $request->user()->id,
+        )->whereDate('month', now()->startOfMonth())->first();
+
+        return view('budget', compact('household', 'budget'));
     }
 
     public function householdPage(Request $request)

@@ -57,11 +57,11 @@ class User extends Authenticatable
 
     public function isPartner(): bool
     {
-        return $this->usage_mode === 'partner';
+        return in_array($this->usage_mode, ['partner', 'family'], true);
     }
 
     public function isFamily(): bool
     {
-        return $this->usage_mode === 'family';
+        return in_array($this->usage_mode, ['partner', 'family'], true);
     }
 }

@@ -1,17 +1,21 @@
 @extends('layouts.auth')
 
 @section('content')
-    <h1>Reset your password</h1>
-    <p class="muted">We’ll email you a password-reset link.</p>
+    <h1>Reset Password</h1>
+    <p class="muted" style="text-align: center; margin-top: -8px;">We will email you a password-reset link.</p>
 
     <form method="post" action="{{ route('password.email') }}">
         @csrf
+
         <label>
-            Email
-            <input name="email" type="email" required autofocus>
+            Email address
+            <input name="email" type="email" value="{{ old('email') }}" required autofocus placeholder="you@example.com">
         </label>
-        <button>Email reset link</button>
+
+        <button type="submit" class="button">Send reset link</button>
     </form>
 
-    <p><a href="{{ route('login') }}">Back to sign in</a></p>
+    <div style="text-align: center; margin-top: 20px; font-size: 14px;" class="muted">
+        Remembered your password? <a href="{{ route('login') }}" style="font-weight: 700;">Sign in</a>
+    </div>
 @endsection

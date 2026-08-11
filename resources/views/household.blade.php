@@ -3,31 +3,29 @@
 @section('content')
     <div class="page-head">
         <div>
-            <p class="eyebrow">Shared spending</p>
-            <h1>Household</h1>
+            <p class="eyebrow">Shared Spending</p>
+            <h1>Household Management</h1>
         </div>
     </div>
 
     @if(! $household)
         <section class="panel form-panel">
-            <h2>Create a shared household</h2>
+            <h2>Create a Shared Household</h2>
             <p class="muted">
                 {{ auth()->user()->isPartner()
-                    ? 'Create a partner household for you and one other person.'
-                    : (auth()->user()->isFamily()
-                        ? 'Create a shared household for your family to track spending together.'
-                        : 'Create a space for your partner or family to track spending together.') }}
+                    ? 'Create a shared household for you and one other person.'
+                    : 'Create a space for your partner or family to track spending together.' }}
             </p>
 
             <form method="post" action="{{ route('household.create') }}">
                 @csrf
 
                 <label>
-                    Household name
-                    <input name="name" required maxlength="100" placeholder="e.g. Galope Family">
+                    Household Name
+                    <input name="name" required maxlength="100" placeholder="e.g. Galope Household">
                 </label>
 
-                <button>Create household</button>
+                <button type="submit" class="button">Create household</button>
             </form>
         </section>
     @else
@@ -46,12 +44,12 @@
                     <div class="member">
                         <span>{{ strtoupper(substr($member->name, 0, 1)) }}</span>
                         <b>{{ $member->name }}</b>
-                        <small>{{ $member->pivot->role }}</small>
+                        <small>{{ ucfirst($member->pivot->role) }}</small>
 
                         @if(auth()->id() === $household->owner_id && $member->id !== $household->owner_id)
                             <form method="post" action="{{ route('household.remove', [$household, $member->id]) }}">
                                 @csrf
-                                <button class="link danger-text" onclick="return confirm('Remove this member?')">
+                                <button type="submit" class="link danger-text" onclick="return confirm('Remove this member?')">
                                     Remove
                                 </button>
                             </form>
@@ -62,22 +60,22 @@
 
             @if(auth()->id() === $household->owner_id)
                 <article class="panel form-panel">
-                    <h2>Invite a member</h2>
+                    <h2>Invite a Member</h2>
                     <p class="muted">
                         {{ auth()->user()->isPartner()
-                            ? 'Partner households can only include one additional member.'
-                            : 'They can accept the invitation when signed in to this email.' }}
+                            ? 'Shared households can include one additional member.'
+                            : 'They can accept the invitation when signed in with this email.' }}
                     </p>
 
                     <form method="post" action="{{ route('household.invite', $household) }}">
                         @csrf
 
                         <label>
-                            Email
-                            <input name="email" type="email" required>
+                            Member Email Address
+                            <input name="email" type="email" required placeholder="partner@example.com">
                         </label>
 
-                        <button>Create invitation</button>
+                        <button type="submit" class="button">Send invitation</button>
                     </form>
                 </article>
             @endif
@@ -86,15 +84,15 @@
 
     @if($invitations->isNotEmpty())
         <section class="panel">
-            <h2>Pending invitations</h2>
+            <h2>Pending Household Invitations</h2>
 
             @foreach($invitations as $invitation)
                 <div class="member">
                     <b>{{ $invitation->household->name }}</b>
-                    <small>Expires {{ $invitation->expires_at->format('M j') }}</small>
+                    <small>Expires {{ $invitation->expires_at->format('M j, Y') }}</small>
                     <form method="post" action="{{ route('invitations.accept', $invitation) }}">
                         @csrf
-                        <button>Join</button>
+                        <button type="submit" class="button">Join household</button>
                     </form>
                 </div>
             @endforeach

@@ -1,45 +1,44 @@
 @extends('layouts.auth')
 
 @section('content')
-    <h1>Create your account</h1>
-    <p class="muted">Your budget starts with a secure account.</p>
-
+    <h1>Create an account</h1>
+    
     <form method="post" action="{{ route('register') }}">
         @csrf
 
         <label>
-            Name
-            <input name="name" value="{{ old('name') }}" required>
+            Full Name
+            <input name="name" value="{{ old('name') }}" required autofocus placeholder="Your name">
         </label>
 
         <label>
-            Email
-            <input name="email" type="email" value="{{ old('email') }}" required>
-        </label>
-
-        <label>
-            How will you use Xpend?
-            <select name="usage_mode">
-                <option value="individual">Individual</option>
-                <option value="partner">Partner</option>
-                <option value="family">Family</option>
-            </select>
+            Email address
+            <input name="email" type="email" value="{{ old('email') }}" required placeholder="username@gmail.com">
         </label>
 
         <label>
             Password
-            <input name="password" type="password" required>
+            <input name="password" type="password" placeholder="Atleast 14 characters" > 
+                   
         </label>
 
         <label>
-            Confirm password
-            <input name="password_confirmation" type="password" required>
+            Confirm Password
+            <input name="password_confirmation" type="password" required placeholder="Repeat your password">
         </label>
 
-        <p class="hint">12+ characters with upper/lowercase letters, a number, and special character.</p>
+        <label>
+            How do you plan to use Xpend?
+            <select name="usage_mode" required>
+                <option value="individual">Personal</option>
+                <option value="partner">Shared household(Family/Partner) </option>
+            </select>
+        </label>
 
-        <button>Create account</button>
+        <button type="submit" class="button">Create account</button>
     </form>
 
-    <p>Already registered? <a href="{{ route('login') }}">Sign in</a></p>
+    <div style="text-align: center; margin-top: 20px; font-size: 14px;" class="muted">
+        Already have an account? <a href="{{ route('login') }}" style="font-weight: 700;">Sign in</a>
+    </div>
 @endsection

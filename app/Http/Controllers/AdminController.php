@@ -39,6 +39,15 @@ class AdminController extends Controller
         return back()->with('success', 'Account status updated.');
     }
 
+    public function deleteUser(Request $r, User $user)
+    {
+        $this->authorizeAdmin($r);
+        abort_if($user->id === $r->user()->id, 422, 'You cannot delete your own account.');
+        $user->delete();
+
+        return back()->with('success', 'User account deleted.');
+    }
+
     public function groups(Request $r)
     {
         $this->authorizeAdmin($r);

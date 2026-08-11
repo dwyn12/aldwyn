@@ -27,7 +27,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/expenses/{expense}', [XpendController::class, 'updateExpense'])->name('expenses.update');
     Route::delete('/expenses/{expense}', [XpendController::class, 'deleteExpense'])->name('expenses.delete');
     Route::get('/expenses/{expense}/receipt', [XpendController::class, 'receipt'])->name('expenses.receipt');
-    Route::get('/budget', [XpendController::class, 'budget'])->name('budget');
+    Route::get('/budget', [XpendController::class, 'budgetPage'])->name('budget.edit');
     Route::post('/budget', [XpendController::class, 'saveBudget'])->name('budget.save');
     Route::get('/household', [XpendController::class, 'householdPage'])->name('household');
     Route::post('/household', [XpendController::class, 'createHousehold'])->name('household.create');
@@ -43,6 +43,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/users', [AdminController::class, 'users'])->name('users');
         Route::post('/users/{user}/toggle', [AdminController::class, 'toggleUser'])->name('users.toggle');
+        Route::delete('/users/{user}', [AdminController::class, 'deleteUser'])->name('users.destroy');
         Route::get('/groups', [AdminController::class, 'groups'])->name('groups');
         Route::get('/reports', [AdminController::class, 'reports'])->name('reports');
         Route::put('/reports/{report}', [AdminController::class, 'updateReport'])->name('reports.update');

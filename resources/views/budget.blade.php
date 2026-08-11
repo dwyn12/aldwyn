@@ -9,16 +9,17 @@
         </div>
     </div>
 
-    <section class="panel form-panel">
+    <section class="panel" style="max-width: 520px;">
         <form method="post" action="{{ route('budget.save') }}">
             @csrf
-
             <label>
-                Budget amount
-                <input name="amount" type="number" step=".01" min=".01" value="{{ old('amount', $household?->budget?->amount) }}" required>
+                Budget Amount (₱)
+                <input name="amount" type="number" step=".01" min=".01" value="{{ old('amount', $budget?->amount) }}" required placeholder="e.g. 15000.00" autofocus>
             </label>
-
-            <button>Save budget</button>
+            <div class="modal-footer">
+                <a class="button secondary" href="{{ route('dashboard') }}">Cancel</a>
+                <button type="submit" class="button">Save budget</button>
+            </div>
         </form>
     </section>
 @endsection
