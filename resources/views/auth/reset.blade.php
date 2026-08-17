@@ -13,14 +13,27 @@
             <input name="email" type="email" value="{{ old('email', $email ?? '') }}" required autofocus placeholder="you@example.com">
         </label>
 
-        <label>
+        <label class="password-field">
             New Password
-            <input name="password" type="password" required placeholder="New password">
+            <input
+                id="reset-password"
+                name="password"
+                type="password"
+                required
+                minlength="14"
+                maxlength="72"
+                pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{14,72}"
+                autocomplete="new-password"
+                placeholder="At least 14 characters"
+                aria-describedby="reset-password-strength"
+            >
         </label>
+
+        @include('components.password-strength', ['inputId' => 'reset-password'])
 
         <label>
             Confirm New Password
-            <input name="password_confirmation" type="password" required placeholder="Confirm new password">
+            <input name="password_confirmation" type="password" required autocomplete="new-password" placeholder="Confirm new password">
         </label>
 
         <button type="submit" class="button">Reset password</button>

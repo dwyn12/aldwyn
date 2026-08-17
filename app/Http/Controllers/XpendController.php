@@ -252,7 +252,7 @@ class XpendController extends Controller
 
     public function changePassword(Request $request)
     {
-        $request->validate(['current_password' => ['required', 'current_password'], 'password' => ['required', 'string', 'min:12', 'regex:/[a-z]/', 'regex:/[A-Z]/', 'regex:/\d/', 'regex:/[^A-Za-z0-9]/', 'confirmed']]);
+        $request->validate(['current_password' => ['required', 'current_password'], 'password' => ['required', 'string', 'min:14', 'max:72', 'regex:/[a-z]/', 'regex:/[A-Z]/', 'regex:/\d/', 'regex:/[^A-Za-z0-9\s]/', 'confirmed']]);
         $request->user()->update(['password' => $request->password]);
 
         return back()->with('success', 'Password changed.');

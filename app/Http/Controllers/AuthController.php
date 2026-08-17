@@ -24,7 +24,7 @@ class AuthController extends Controller
             'regex:/[a-z]/',
             'regex:/[A-Z]/',
             'regex:/\d/',
-            'regex:/[^A-Za-z0-9]/',
+            'regex:/[^A-Za-z0-9\s]/',
             'different:name',
             'different:email',
             function ($attribute, $value, $fail) {
