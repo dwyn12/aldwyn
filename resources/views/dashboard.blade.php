@@ -8,10 +8,7 @@
             <p class="muted">Here’s your spending snapshot for {{ now()->format('F j, Y') }}.</p>
         </div>
 
-        <a class="button" href="{{ route('expenses.create') }}">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-            <span>Add expense</span>
-        </a>
+        <a class="button" href="{{ route('expenses.create') }}">Add expense</a>
     </div>
 
     <section class="stats">
@@ -37,13 +34,7 @@
             <div class="stats-head">
                 <small>Remaining Budget</small>
                 @if(! $household || (int) $household->owner_id === (int) auth()->id())
-                    <a class="budget-setter-btn" href="{{ route('budget.edit') }}" title="{{ $budget ? 'Edit budget' : 'Add budget' }}">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                        </svg>
-                        <span>{{ $budget ? 'Edit' : 'Add' }}</span>
-                    </a>
+                    <a class="budget-setter-btn" href="{{ route('budget.edit') }}">{{ $budget ? 'Edit' : 'Add' }}</a>
                 @endif
             </div>
             <strong>{{ $budget ? '₱'.number_format(max(0, $budget->amount - $monthTotal), 2) : 'Not set' }}</strong>
@@ -81,10 +72,7 @@
                 </div>
 
                 @if($monthTotal >= $budget->amount)
-                    <p class="warning">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                        <span>You’ve reached your monthly budget limit.</span>
-                    </p>
+                    <p class="warning">You’ve reached your monthly budget limit.</p>
                 @endif
             @else
                 <div class="empty">
@@ -102,21 +90,14 @@
                 <p class="muted" style="margin: 0;">Latest expenses in your space</p>
             </div>
 
-            <a href="{{ route('expenses.index') }}" style="font-weight: 700;">View all &rarr;</a>
+            <a class="text-link" href="{{ route('expenses.index') }}">View all expenses</a>
         </div>
 
         @forelse($recent as $expense)
             <a class="expense-row" href="{{ route('expenses.show', $expense) }}">
-                <span class="category-icon">
-                    @if($expense->category->icon)
-                        {{ $expense->category->icon }}
-                    @else
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
-                    @endif
-                </span>
                 <span>
                     <b>{{ $expense->title }}</b>
-                    <small>Added by {{ $expense->user->name }} &middot; {{ $expense->expense_date->isToday() ? 'Today' : $expense->expense_date->format('M j, Y') }}</small>
+                    <small>{{ $expense->category->name }} · {{ $expense->user->name }} · {{ $expense->expense_date->isToday() ? 'Today' : $expense->expense_date->format('M j, Y') }}</small>
                 </span>
                 <strong style="font-size: 16px; font-weight: 800; color: var(--text-main);">₱{{ number_format($expense->amount, 2) }}</strong>
             </a>
@@ -127,70 +108,25 @@
         @endforelse
     </section>
 
-    @if(! $household || $household->owner_id === auth()->id())
-        <dialog id="budgetModal" class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h3>{{ $budget ? 'Edit Monthly Budget' : 'Add Monthly Budget' }}</h3>
-                    <button type="button" class="close-btn" onclick="closeBudgetModal()">&times;</button>
-                </div>
-                <form method="post" action="{{ route('budget.save') }}">
-                    @csrf
-                    <div class="modal-body">
-                        <label>
-                            Budget Amount (₱)
-                            <input name="amount" type="number" step=".01" min=".01" value="{{ old('amount', $budget?->amount) }}" required placeholder="e.g. 15000.00">
-                        </label>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="secondary" onclick="closeBudgetModal()">Cancel</button>
-                        <button type="submit" class="button">Save budget</button>
-                    </div>
-                </form>
-            </div>
-        </dialog>
-    @endif
-
     <script>
-        function openBudgetModal() {
-            const modal = document.getElementById('budgetModal');
-            if (modal && modal.showModal) {
-                modal.showModal();
-            }
-        }
-
-        function closeBudgetModal() {
-            const modal = document.getElementById('budgetModal');
-            if (modal) {
-                modal.close();
-            }
-        }
-
-        document.getElementById('budgetModal')?.addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeBudgetModal();
-            }
-        });
-
         const ctx = document.getElementById('trend')?.getContext('2d');
         if (ctx) {
-            const gradient = ctx.createLinearGradient(0, 0, 0, 250);
-            gradient.addColorStop(0, 'rgba(79, 70, 229, 0.25)');
-            gradient.addColorStop(1, 'rgba(79, 70, 229, 0.0)');
-
             new Chart(ctx, {
                 type: 'line',
                 data: {
                     labels: @json($labels),
                     datasets: [{
                         data: @json($values),
-                        borderColor: '#4f46e5',
+                        borderColor: '#146c5a',
                         borderWidth: 2.5,
-                        backgroundColor: gradient,
-                        fill: true,
-                        tension: 0.35,
-                        pointBackgroundColor: '#4f46e5',
-                        pointHoverRadius: 6,
+                        backgroundColor: '#146c5a',
+                        fill: false,
+                        tension: 0.25,
+                        pointBackgroundColor: '#fffdf9',
+                        pointBorderColor: '#146c5a',
+                        pointBorderWidth: 2,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
                     }],
                 },
                 options: {
@@ -199,11 +135,11 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: '#0f172a',
+                            backgroundColor: '#20342d',
                             padding: 12,
-                            cornerRadius: 8,
-                            titleFont: { family: 'Plus Jakarta Sans', weight: '700' },
-                            bodyFont: { family: 'Plus Jakarta Sans' },
+                            cornerRadius: 4,
+                            titleFont: { family: 'Segoe UI', weight: '700' },
+                            bodyFont: { family: 'Segoe UI' },
                             callbacks: {
                                 label: function(context) {
                                     return ' ₱' + Number(context.raw).toLocaleString('en-US', {minimumFractionDigits: 2});
@@ -217,7 +153,7 @@
                         },
                         y: {
                             beginAtZero: true,
-                            grid: { color: '#f1f5f9' },
+                            grid: { color: '#e4e2db' },
                             ticks: {
                                 callback: function(value) {
                                     return '₱' + value;

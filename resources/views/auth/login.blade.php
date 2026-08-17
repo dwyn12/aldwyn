@@ -2,7 +2,7 @@
 
 @section('content')
     <h1>Welcome back</h1>
-    <p class="muted" style="text-align: center; margin-top: -8px;">Sign in to your Xpend account</p>
+    <p class="muted auth-subtitle">Enter your details to continue.</p>
 
     <form method="post" action="{{ route('login') }}">
         @csrf
@@ -16,6 +16,8 @@
             Password
             <input name="password" type="password" required placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;">
         </label>
+
+        
 
         <label class="check" style="margin-top: 12px;">
             <input type="checkbox" name="remember" value="1">

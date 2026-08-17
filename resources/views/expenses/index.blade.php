@@ -6,18 +6,15 @@
             <p class="eyebrow">Transactions</p>
             <h1>Expense Log</h1>
         </div>
-        <a class="button" href="{{ route('expenses.create') }}">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-            <span>Add expense</span>
-        </a>
+        <a class="button" href="{{ route('expenses.create') }}">Add expense</a>
     </div>
 
     <form class="filters" method="get">
-        <input name="search" placeholder="Search expense name..." value="{{ request('search') }}">
+        <input name="search" aria-label="Search expenses" placeholder="Search expenses" value="{{ request('search') }}">
         <select name="category">
             <option value="">All categories</option>
             @foreach($categories as $category)
-                <option value="{{ $category->id }}" @selected(request('category') == $category->id)>{{ $category->icon }} {{ $category->name }}</option>
+                <option value="{{ $category->id }}" @selected(request('category') == $category->id)>{{ $category->name }}</option>
             @endforeach
         </select>
         <input name="person" placeholder="Added by..." value="{{ request('person') }}">
@@ -51,9 +48,7 @@
                             </a>
                         </td>
                         <td>
-                            <span class="badge" style="background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text-main);">
-                                {{ $expense->category->icon }} {{ $expense->category->name }}
-                            </span>
+                            <span class="badge neutral">{{ $expense->category->name }}</span>
                         </td>
                         <td>{{ $expense->expense_date->format('M j, Y') }}</td>
                         <td>{{ $expense->user->name }}</td>
